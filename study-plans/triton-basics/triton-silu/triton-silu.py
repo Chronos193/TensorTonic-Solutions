@@ -8,9 +8,8 @@ def silu_kernel(x_ptr, out_ptr, n, BLOCK_SIZE: tl.constexpr):
     pid = tl.program_id(axis=0)
     offset = pid*BLOCK_SIZE + tl.arange(0, BLOCK_SIZE)
     mask = offset < n
-    x_dup = tl.load(x_ptr + offset, mask=mask, other=-float("inf"))
     x = tl.load(x_ptr + offset, mask=mask, other=0.0)
-    ans = x * tl.sigmoid(x_dup)
+    ans = x * tl.sigmoid(x)
     tl.store(out_ptr + offset, ans, mask=mask)
     pass
 
